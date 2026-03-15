@@ -1,0 +1,30 @@
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local originalPos = nil
+local isTeleported = false
+local targetPos = CFrame.new(-10000, 10000, -14750)
+
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if gameProcessed then return end
+    
+    if input.KeyCode == Enum.KeyCode.C then
+        local character = player.Character
+        if not character then return end
+        
+        local rootPart = character:FindFirstChild("HumanoidRootPart")
+        if not rootPart then return end
+        
+        if not isTeleported then
+            -- Salva posição original e teleporta
+            originalPos = rootPart.CFrame
+            rootPart.CFrame = targetPos
+            isTeleported = true
+        else
+            -- Volta para original
+            rootPart.CFrame = originalPos
+            isTeleported = false
+        end
+    end
+end)
