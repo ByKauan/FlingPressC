@@ -4,26 +4,43 @@ local UserInputService = game:GetService("UserInputService")
 local player = Players.LocalPlayer
 local originalPos = nil
 local isTeleported = false
-local targetPos = CFrame.new(-10000, 10000, -14750)
+local targetPos = CFrame.new(-6344, 175, -1475)
+local floorPart = nil
+
+local function createFloor()
+    if floorPart then 
+        floorPart:Destroy()
+    end
+    
+    floorPart = Instance.new("Part")
+    floorPart.Name = "ChaoTeleport"..player.Name
+    floorPart.Size = Vector3.new(100, 1, 100)
+    floorPart.Position = Vector3.new(-6344, 174, -1475)
+    floorPart.Color = Color3.fromRGB(100, 100, 100)
+    floorPart.Material = Enum.Material.Concrete
+    floorPart.Anchored = true
+    floorPart.CanCollide = true
+    floorPart.Parent = workspace
+end
 
 UserInputService.InputBegan:Connect(function(input, gameProcessed)
     if gameProcessed then return end
     
     if input.KeyCode == Enum.KeyCode.C then
-        local character = player.Character
-        if not character then return end
+        local character = player.Character or player.CharacterAdded:Wait()
+        local humanoidRootPart = character:WaitForChild("HumanoidRootPart", 5)
         
-        local rootPart = character:FindFirstChild("HumanoidRootPart")
-        if not rootPart then return end
+        if not humanoidRootPart then
+            return
+        end
         
         if not isTeleported then
-            -- Salva posição original e teleporta
-            originalPos = rootPart.CFrame
-            rootPart.CFrame = targetPos
+            createFloor()
+            originalPos = humanoidRootPart.CFrame
+            humanoidRootPart.CFrame = targetPos
             isTeleported = true
         else
-            -- Volta para original
-            rootPart.CFrame = originalPos
+            humanoidRootPart.CFrame = originalPos
             isTeleported = false
         end
     end
